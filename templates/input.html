@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Find Recommendations</title>
+  <style>
+    body {
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(160deg, #1b2330 0%, #0c1220 60%, #090b14 100%);
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 60px 20px; }
+    h2 { font-size: 32px; margin-bottom: 10px; text-shadow: 0 0 14px rgba(91,134,229,0.35); }
+    p { color: #cdd4f0; }
+    .card {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    label { display: block; margin: 12px 0 6px; color: #e4e7ff; font-weight: 600; }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(18, 24, 38, 0.95);
+      color: #eaf0ff;
+      outline: none;
+    }
+    input::placeholder { color: #9fb0d8; opacity: 0.85; }
+    input, select { caret-color: #9ec2ff; }
+
+    select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #8fb3ff 50%),
+        linear-gradient(135deg, #8fb3ff 50%, transparent 50%);
+      background-position:
+        calc(100% - 22px) calc(50% - 3px),
+        calc(100% - 16px) calc(50% - 3px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 40px;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: #72a0ff;
+      box-shadow: 0 0 0 2px rgba(114,160,255,0.25);
+    }
+    select option {
+      background: #0f1526;
+      color: #eaf0ff;
+    }
+
+    .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 260px; }
+    .btn {
+      margin-top: 18px; padding: 12px 20px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #5b86e5, #36d1dc);
+      color: #0b1022; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(54,209,220,0.35);
+      transition: transform 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1.5px); }
+    .hint { font-size: 13px; color: #aeb6d6; }
+    .back { color: #cfe0ff; text-decoration: none; display: inline-block; margin-bottom: 12px; }
+
+    .chips {
+      display: grid; grid-template-columns: repeat(auto-fill,minmax(140px,1fr)); gap: 10px; margin-top: 8px;
+      max-height: 240px; overflow: auto; padding-right: 4px;
+    }
+    .chip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 10px; border-radius: 999px; color: #e9edff;
+      font-size: 13px;
+    }
+    .chip input { accent-color: #5b86e5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back" href="/">← Home</a>
+    <h2>Find Your Next Anime</h2>
+    <p>Type a title for similar picks, and optionally choose one or more genres to focus the recommendations.</p>
+    <div class="card">
+      <form method="POST" action="/recommend">
+        <div class="row">
+          <div>
+            <label for="mode">Mode</label>
+            <select name="mode" id="mode">
+              <option value="similar" selected>Similar by Title (with optional genre boost)</option>
+              <option value="popular">Popular Picks (filter by genre)</option>
+            </select>
+          </div>
+          <div>
+            <label for="title">Anime Title</label>
+            <input type="text" id="title" name="title" placeholder="e.g., Fullmetal Alchemist: Brotherhood">
+            <div class="hint">Leave blank to see Popular Picks (genre filter still applies)</div>
+          </div>
+          <div>
+            <label for="top_k">How many results?</label>
+            <input type="number" id="top_k" name="top_k" value="10" min="1" max="30">
+            <div class="hint">1–30</div>
+          </div>
+        </div>
+
+        <label>Choose Genres (optional)</label>
+        <div class="chips">
+          {% for g in genres %}
+          <label class="chip">
+            <input type="checkbox" name="genres" value="{{ g }}">
+            <span>{{ g.title() }}</span>
+          </label>
+          {% endfor %}
+        </div>
+
+        <label class="chip" style="margin-top:12px; display:inline-flex; align-items:center; gap:8px;">
+          <input type="checkbox" name="include_adult" value="1" style="transform:scale(1.2);" />
+          <span>Include adult content</span>
+        </label>
+        <div class="hint">Adult genres (e.g., hentai, ecchi, yaoi, yuri) are excluded by default.</div>
+
+        <button class="btn" type="submit">Get Recommendations</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

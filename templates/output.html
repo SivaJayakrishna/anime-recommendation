@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Your Recommendations</title>
+  <style>
+    body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      color: #f4f6ff;
+      background: radial-gradient(1200px 800px at 80% 20%, rgba(91,134,229,0.20), transparent 60%),
+                  linear-gradient(180deg, #0c1220 0%, #0a0e19 100%);
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 50px 20px; }
+    a { color: #cfe0ff; text-decoration: none; }
+    .header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    h2 { margin: 0 0 6px 0; font-size: 28px; text-shadow: 0 0 14px rgba(173,83,137,0.4); }
+    .sub { color: #b8c2e3; }
+    .tags { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block; font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(91,134,229,0.15); border: 1px solid rgba(91,134,229,0.35);
+      color: #cfe0ff;
+    }
+    .grid {
+      margin-top: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0,0,0,0.4); }
+    .tag { display: inline-block; font-size: 12px; padding: 5px 8px; border-radius: 999px;
+      background: rgba(173,83,137,0.18); border: 1px solid rgba(173,83,137,0.4);
+      color: #ffd9ec; margin-right: 8px; }
+    .meta { color: #d4daf5; font-size: 14px; margin: 6px 0; }
+    .small { color: #aab3d8; font-size: 13px; }
+    .bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #36d1dc, #5b86e5); }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h2>Recommendations</h2>
+        <div class="sub">
+          <span>{{ used_mode }}</span>
+          {% if query_title %}<span> · For: “{{ query_title }}”</span>{% endif %}
+          {% if selected_genres and selected_genres|length > 0 %}
+            <span> · Genres:</span>
+            <span class="tags">
+              {% for g in selected_genres %}
+                <span class="pill">{{ g.title() }}</span>
+              {% endfor %}
+            </span>
+          {% endif %}
+          {% if sort_note %}<span> · {{ sort_note }}</span>{% endif %}
+        </div>
+      </div>
+      <div><a href="/input">← New search</a></div>
+    </div>
+
+    <div class="grid">
+      {% for r in results %}
+      <div class="card">
+        <div class="top">
+          <div class="meta">{{ r.name }}</div>
+          {% if r.get('final_score') %}
+            <span class="small">Score: {{ "%.2f"|format(r.final_score) }}</span>
+          {% elif r.get('similarity') %}
+            <span class="small">Similarity: {{ "%.2f"|format(r.similarity) }}</span>
+          {% elif r.get('score') %}
+            <span class="small">Popularity: {{ "%.2f"|format(r.score) }}</span>
+          {% endif %}
+        </div>
+        <div class="meta">
+          {% if r.get('type') %}<span class="tag">{{ r.type }}</span>{% endif %}
+          {% if r.get('rating') %}<span class="tag">Avg {{ "%.2f"|format(r.rating) }}</span>{% endif %}
+          {% if r.get('genre_bonus') and r.genre_bonus > 0 %}
+            <span class="tag">Genre +{{ "%.2f"|format(r.genre_bonus) }}</span>
+          {% endif %}
+        </div>
+        <div class="small">
+          {% if r.get('genre') %}Genres: {{ r.genre }}{% else %}Genres: -{% endif %}
+        </div>
+        {% if r.get('num_ratings') %}
+        <div class="small">Votes: {{ r.num_ratings }}</div>
+        {% endif %}
+        <div class="bar" style="margin-top:10px;">
+          {% if r.get('final_score') %}
+            {% set w = (r.final_score * 100) | round(0) %}
+          {% elif r.get('similarity') %}
+            {% set w = (r.similarity * 100) | round(0) %}
+          {% elif r.get('score') %}
+            {% set w = (r.score / 10 * 100) | round(0) %}
+          {% else %}
+            {% set w = 40 %}
+          {% endif %}
+          <div class="fill" style="width: {{ w }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>
